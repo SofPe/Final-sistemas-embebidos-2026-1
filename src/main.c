@@ -133,5 +133,3 @@ void app_main(void) {
 
 }
 
-// En el main, se debe configurar el ADC a 12 bits y UART a 115200 baudios. Se debe muestrear la señañ con frecuencia de 1KHz
-// usando timers. Si el ADC lee algo superior a 1.4V se debe enviar un valor N=95 en registro del wiper, si es menor a 0.9 N= 42
