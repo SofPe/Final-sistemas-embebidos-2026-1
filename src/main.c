@@ -22,7 +22,7 @@
 #define MCP4132_WIPER0  0x00  
 #define MCP4132_TCON    0x04  
 
-// Punto 3
+// -------- Punto 3
 static spi_device_handle_t spi_device;
 
 void spi_bus_init(void) {
@@ -72,11 +72,13 @@ int16_t mcp4132_read_register(uint8_t reg_addr) {
     return (int16_t)((rx[0] & 0x01) << 8 | rx[1]);
 }
 
-// Punto 4
+// ------- Punto 4
 
-mcp4132_set_wiper()
+esp_err_t mcp4132_set_wiper(int16_t value) {
+    
+}
 
-// Punto 5
+// ------- Punto 5
 void app_main(void) {
     adc_oneshot_unit_handle_t adc1_handle;
     adc_oneshot_unit_init_cfg_t init_config ={
@@ -115,7 +117,18 @@ void app_main(void) {
     uart_driver_install(UART_PORT, 1024, 0, 0, NULL, 0);
 
     while (1){
-    
+        if (timer_get_counter_value(TIMER_GROUP_0, TIMER_0, &timer_val) == TIMER_FQ) {
+            timer_set_counter_value(TIMER_GROUP_0, TIMER_0, 0);
+            adc_oneshot_read(adc1_handle, ADC_CHANNEL_0, &geofono_raw);
+            float voltage = geofono_raw * (3.3 / 4095);
+            if (voltage > 1.4) {
+                mcp4132_set_wiper(95);
+                uart_write_bytes(UART_PORT, "N se ha cambiado a 95\n", 20);
+            } else if (voltage < 0.9) {
+                mcp4132_set_wiper(42);
+                uart_write_bytes(UART_PORT, "N se ha cambiado a 42\n", 20);
+            }
+        }
     }
 
 }
